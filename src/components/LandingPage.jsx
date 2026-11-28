@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
-import Lenis from 'lenis'
-import 'lenis/dist/lenis.css'
+import React, { useState } from 'react'
+import useSmoothScroll from '../hooks/useSmoothScroll'
+import { useReveal } from '../hooks/useReveal'
 
 export default function LandingPage({
   onGetStarted,
@@ -14,56 +14,9 @@ export default function LandingPage({
 }) {
   const [openFaq, setOpenFaq] = useState(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const lenisRef = useRef(null)
 
-  useEffect(() => {
-    // Initialize Lenis momentum inertia scroll on desktop
-    const lenis = new Lenis({
-      duration: 1.3,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1.15,
-      touchMultiplier: 1.0,
-      infinite: false
-    })
-
-    lenisRef.current = lenis
-
-    function raf(time) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
-    }
-
-    const rafId = requestAnimationFrame(raf)
-
-    // On mobile screens, immediately reveal everything for zero-latency scrolling
-    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-      document.querySelectorAll('.sovra-reveal').forEach((el) => {
-        el.classList.add('is-visible')
-      })
-    } else {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible')
-            }
-          })
-        },
-        { threshold: 0.05, rootMargin: '120px 0px 60px 0px' }
-      )
-
-      const elements = document.querySelectorAll('.sovra-reveal')
-      elements.forEach((el) => observer.observe(el))
-    }
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      lenis.destroy()
-    }
-  }, [])
+  useSmoothScroll()
+  useReveal()
 
   const faqs = [
     {
@@ -90,23 +43,15 @@ export default function LandingPage({
 
   function scrollToSection(id) {
     setMobileMenuOpen(false)
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo('#' + id, { offset: -70, duration: 1.4 })
-    } else {
-      const el = document.getElementById(id)
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' })
-      }
+    const el = document.getElementById(id)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
     }
   }
 
   function scrollToTop() {
     setMobileMenuOpen(false)
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.4 })
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
@@ -115,8 +60,7 @@ export default function LandingPage({
       minHeight: '100vh',
       background: '#FFFFFF',
       color: '#0F172A',
-      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-      overflowX: 'hidden'
+      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     }}>
       {/* =========================================================================
           1. TOP NAVIGATION BAR
@@ -338,7 +282,7 @@ export default function LandingPage({
           width: '100%'
         }}>
           {/* Left Hero Content */}
-          <div className="hero-text-col">
+          <div className="hero-text-col reveal-left">
             <h1 className="hero-h1" style={{
               fontWeight: '900',
               color: '#FFFFFF',
@@ -407,7 +351,7 @@ export default function LandingPage({
           </div>
 
           {/* Right Hero Visual: 3D Laptop Dashboard */}
-          <div className="laptop-mockup-wrapper" style={{
+          <div className="laptop-mockup-wrapper reveal-right" style={{
             position: 'relative',
             display: 'flex',
             justifyContent: 'center',
@@ -566,7 +510,7 @@ export default function LandingPage({
       {/* =========================================================================
           3. WHY SOVRA SECTION (Clean White Canvas)
       ========================================================================= */}
-      <section id="why-sovra" className="why-sovra-section sovra-reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
+      <section id="why-sovra" className="why-sovra-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="why-sovra-header" style={{ maxWidth: '600px' }}>
           <div style={pillBadgeStyle}>Why Sovra?</div>
           <h2 style={{ fontSize: 'clamp(26px, 4vw, 42px)', fontWeight: '900', color: '#0F172A', letterSpacing: '-0.03em', margin: '12px 0 10px' }}>
@@ -580,7 +524,7 @@ export default function LandingPage({
         {/* 3 Value Cards Grid */}
         <div id="features" className="why-sovra-grid">
           {/* Card 1 */}
-          <div className="sovra-interactive-card" style={featureCardStyle}>
+          <div className="sovra-interactive-card reveal" style={featureCardStyle}>
             <div style={iconBoxStyle}>
               <svg width="22" height="22" fill="none" stroke="#0062FF" strokeWidth="2.4" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M18 20V10M12 20V4M6 20v-6" />
@@ -593,7 +537,7 @@ export default function LandingPage({
           </div>
 
           {/* Card 2 */}
-          <div className="sovra-interactive-card" style={featureCardStyle}>
+          <div className="sovra-interactive-card reveal" style={featureCardStyle}>
             <div style={iconBoxStyle}>
               <svg width="22" height="22" fill="none" stroke="#0062FF" strokeWidth="2.4" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -606,7 +550,7 @@ export default function LandingPage({
           </div>
 
           {/* Card 3 */}
-          <div className="sovra-interactive-card" style={featureCardStyle}>
+          <div className="sovra-interactive-card reveal" style={featureCardStyle}>
             <div style={iconBoxStyle}>
               <svg width="22" height="22" fill="none" stroke="#0062FF" strokeWidth="2.4" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -623,7 +567,7 @@ export default function LandingPage({
       {/* =========================================================================
           4. HOW IT WORKS SECTION (3 Simple Steps)
       ========================================================================= */}
-      <section id="how-it-works" className="how-it-works-section sovra-reveal" style={{ background: '#F8FAFC' }}>
+      <section id="how-it-works" className="how-it-works-section reveal" style={{ background: '#F8FAFC' }}>
         <div style={{ maxWidth: '1080px', margin: '0 auto', textAlign: 'center' }}>
           <div style={pillBadgeStyle}>How It Works</div>
           <h2 style={{ fontSize: 'clamp(24px, 3.5vw, 38px)', fontWeight: '900', color: '#0F172A', letterSpacing: '-0.02em', margin: '14px 0 40px' }}>
@@ -632,21 +576,21 @@ export default function LandingPage({
 
           <div className="how-it-works-grid" style={{ position: 'relative' }}>
             {/* Step 1 */}
-            <div className="sovra-step-item" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <div className="sovra-step-item reveal" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
               <div className="sovra-step-badge" style={stepCircleStyle}>1</div>
               <h4 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginBottom: '4px' }}>Create Account</h4>
               <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '240px' }}>Sign up in minutes with your name and email.</p>
             </div>
 
             {/* Step 2 */}
-            <div className="sovra-step-item" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <div className="sovra-step-item reveal" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
               <div className="sovra-step-badge" style={stepCircleStyle}>2</div>
               <h4 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginBottom: '4px' }}>Set Your Goals</h4>
               <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '240px' }}>Plan for what matters and shield your rent.</p>
             </div>
 
             {/* Step 3 */}
-            <div className="sovra-step-item" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <div className="sovra-step-item reveal" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
               <div className="sovra-step-badge" style={stepCircleStyle}>3</div>
               <h4 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginBottom: '4px' }}>Start Managing</h4>
               <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '240px' }}>Track, save and grow with total peace of mind.</p>
@@ -658,7 +602,7 @@ export default function LandingPage({
       {/* =========================================================================
           5. CROSS-DEVICE COMPANION SECTION (Laptop + Mobile Phone)
       ========================================================================= */}
-      <section className="companion-section sovra-reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
+      <section className="companion-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="companion-card" style={{
           background: 'radial-gradient(ellipse at 90% 50%, rgba(0, 98, 255, 0.3) 0%, transparent 70%), #040B22',
           color: '#FFFFFF',
@@ -666,7 +610,7 @@ export default function LandingPage({
           boxShadow: '0 20px 50px -10px rgba(4, 11, 34, 0.4)'
         }}>
           {/* Left Text */}
-          <div style={{ maxWidth: '100%' }}>
+          <div className="reveal-left" style={{ maxWidth: '100%' }}>
             <div style={{ ...pillBadgeStyle, background: 'rgba(0, 98, 255, 0.25)', color: '#38BDF8', border: '1px solid rgba(0, 98, 255, 0.4)' }}>
               Your Financial Companion
             </div>
@@ -696,7 +640,7 @@ export default function LandingPage({
           </div>
 
           {/* Right Dual Device Mockup */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative', width: '100%' }}>
+          <div className="reveal-right" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative', width: '100%' }}>
             {/* Phone Frame */}
             <div className="sovra-float-phone" style={{
               width: '240px',
@@ -754,7 +698,7 @@ export default function LandingPage({
       {/* =========================================================================
           6. SECURITY MATTERS BANNER
       ========================================================================= */}
-      <section className="security-section sovra-reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
+      <section className="security-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="security-banner sovra-interactive-card" style={{
           background: '#F0F6FE',
           border: '1px solid #D0E2FD'
@@ -803,7 +747,7 @@ export default function LandingPage({
       {/* =========================================================================
           7. FAQ ACCORDION SECTION
       ========================================================================= */}
-      <section id="faq" className="faq-section sovra-reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
+      <section id="faq" className="faq-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="faq-grid" style={{ alignItems: 'start' }}>
           {/* Left Column */}
           <div>
@@ -897,7 +841,7 @@ export default function LandingPage({
       {/* =========================================================================
           8. READY TO TAKE CONTROL BANNER
       ========================================================================= */}
-      <section className="cta-section sovra-reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
+      <section className="cta-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="cta-banner" style={{
           background: 'linear-gradient(135deg, #040B22 0%, #0A1B44 100%)',
           color: '#FFFFFF',
