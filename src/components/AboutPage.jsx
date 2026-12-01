@@ -2,9 +2,15 @@ import React, { useState, useEffect } from 'react'
 import useSmoothScroll from '../hooks/useSmoothScroll'
 import { useReveal } from '../hooks/useReveal'
 
+const PRESETS = {
+  salary: { label: 'Salary Earner', balance: 450000, bills: 180000, savings: 90000, days: 18 },
+  freelancer: { label: 'Freelancer', balance: 750000, bills: 250000, savings: 200000, days: 20 },
+  student: { label: 'Student', balance: 120000, bills: 45000, savings: 20000, days: 15 }
+}
+
 /**
- * Public About page matching 02_about_page.png with responsive mobile-first layout,
- * Lenis smooth scrolling, and Deep Midnight Navy / Royal Cobalt color palette.
+ * Modern About page built with live interactive Safe-to-Spend and Daily Pacing components,
+ * replacing static mockups and stock photos while maintaining the Sovra palette and responsiveness.
  */
 export default function AboutPage({
   onNavigateLanding,
@@ -16,6 +22,11 @@ export default function AboutPage({
   onGoToDashboard
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activePreset, setActivePreset] = useState('salary')
+  const [simBalance, setSimBalance] = useState(PRESETS.salary.balance)
+  const [simBills, setSimBills] = useState(PRESETS.salary.bills)
+  const [simSavings, setSimSavings] = useState(PRESETS.salary.savings)
+  const [simDays, setSimDays] = useState(PRESETS.salary.days)
 
   useSmoothScroll()
   useReveal()
@@ -34,6 +45,26 @@ export default function AboutPage({
     if (onNavigateLanding) {
       onNavigateLanding(sectionId)
     }
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key]
+    if (!p) return
+    setActivePreset(key)
+    setSimBalance(p.balance)
+    setSimBills(p.bills)
+    setSimSavings(p.savings)
+    setSimDays(p.days)
+  }
+
+  const totalShielded = simBills + simSavings
+  const safeToSpend = simBalance - totalShielded
+  const hasShortfall = safeToSpend < 0
+  const dailyPace = Math.max(0, Math.round(safeToSpend / Math.max(1, simDays)))
+  const shieldedRatio = simBalance > 0 ? Math.min(100, Math.round((totalShielded / simBalance) * 100)) : 100
+
+  function formatNaira(amount) {
+    return '₦' + Math.abs(Math.round(amount)).toLocaleString('en-NG')
   }
 
   return (
@@ -63,7 +94,6 @@ export default function AboutPage({
           alignItems: 'center',
           justifyContent: 'space-between'
         }}>
-          {/* Logo */}
           <div
             onClick={() => handleLandingSection(null)}
             style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
@@ -83,7 +113,6 @@ export default function AboutPage({
             </span>
           </div>
 
-          {/* Desktop Nav Links */}
           <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
             <button onClick={() => handleLandingSection(null)} style={navLinkStyle}>Home</button>
             <button onClick={() => handleLandingSection('features')} style={navLinkStyle}>Features</button>
@@ -92,7 +121,6 @@ export default function AboutPage({
             <button onClick={() => handleLandingSection('faq')} style={navLinkStyle}>FAQ</button>
           </nav>
 
-          {/* Auth Actions */}
           <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             {isAuthenticated ? (
               <button
@@ -157,7 +185,6 @@ export default function AboutPage({
             )}
           </div>
 
-          {/* Mobile Hamburger Button */}
           <button
             className="mobile-burger-btn"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -180,7 +207,6 @@ export default function AboutPage({
           </button>
         </div>
 
-        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div style={{
             background: '#040B22',
@@ -252,32 +278,47 @@ export default function AboutPage({
       </header>
 
       {/* =========================================================================
-          2. ABOUT HERO SECTION (Dark Midnight Navy with Tilted 3D Laptop Preview)
+          2. MODERN HERO SECTION (Problem Statement + Live Safe-to-Spend Architecture Card)
       ========================================================================= */}
       <section className="hero-section" style={{
-        background: 'radial-gradient(ellipse at 80% 25%, rgba(0, 98, 255, 0.25) 0%, transparent 60%), #040B22',
+        background: 'radial-gradient(ellipse at 85% 20%, rgba(0, 98, 255, 0.28) 0%, transparent 60%), linear-gradient(180deg, #040B22 0%, #071336 100%)',
         position: 'relative',
         overflow: 'hidden'
       }}>
+        {/* Subtle Modern Dot Grid Overlay */}
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+          opacity: 0.45,
+          pointerEvents: 'none'
+        }} />
+
         <div className="hero-grid" style={{
           maxWidth: '1240px',
           margin: '0 auto',
-          width: '100%'
+          width: '100%',
+          position: 'relative',
+          zIndex: 1
         }}>
-          {/* Left Text */}
+          {/* Left Column */}
           <div className="hero-text-col reveal-left">
             <div style={{
-              display: 'inline-block',
-              background: 'rgba(0, 98, 255, 0.22)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              background: 'rgba(0, 98, 255, 0.2)',
               color: '#93C5FD',
-              border: '1px solid rgba(56, 189, 248, 0.28)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
               borderRadius: '9999px',
-              padding: '6px 16px',
+              padding: '6px 14px',
               fontSize: '12px',
               fontWeight: '700',
               marginBottom: '18px'
             }}>
-              About Sovra
+              <span className="sovra-pulse-dot" style={{ width: '6px', height: '6px' }} />
+              Why Sovra Exists
             </div>
 
             <h1 className="hero-h1" style={{
@@ -286,140 +327,135 @@ export default function AboutPage({
               letterSpacing: '-0.03em',
               marginBottom: '18px'
             }}>
-              A smarter way <br />to manage{' '}
+              Money clarity,{' '}
               <span style={{
                 background: 'linear-gradient(90deg, #0095FF 0%, #38BDF8 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 display: 'inline-block'
               }}>
-                your money.
+                every single day.
               </span>
             </h1>
 
             <p style={{
               fontSize: '16px',
               lineHeight: '1.65',
-              color: 'rgba(255, 255, 255, 0.75)',
-              maxWidth: '460px'
+              color: 'rgba(255, 255, 255, 0.78)',
+              maxWidth: '500px',
+              marginBottom: '24px'
             }}>
-              Sovra is built to make financial management simple, practical and stress-free.
+              Most bank apps only show your total balance, hiding what is already tied up in rent, bills, and savings. Sovra separates what is spoken for from what you can safely spend today, so you never run short mid-month.
             </p>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'inherit' }}>
+              {['Daily Pacing Engine', 'Bill Shielding', 'Shortfall Alerts'].map((tag) => (
+                <span key={tag} style={{
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  color: '#E2E8F0',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  borderRadius: '9999px',
+                  padding: '6px 14px'
+                }}>
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
 
-          {/* Right 3D Laptop Mockup */}
-          <div className="laptop-mockup-wrapper reveal-right" style={{
-            position: 'relative',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center'
-          }}>
-            <div className="sovra-glow-pulse" style={{
-              position: 'absolute',
-              width: '85%',
-              height: '85%',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(0, 98, 255, 0.4) 0%, transparent 70%)',
-              filter: 'blur(40px)',
-              pointerEvents: 'none'
-            }} />
-
-            <div className="sovra-float-laptop" style={{
-              position: 'relative',
-              width: '100%',
-              maxWidth: '500px',
-              borderRadius: '20px',
-              padding: '10px 10px 0',
-              background: 'linear-gradient(180deg, #1E293B 0%, #0F172A 100%)',
-              boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 35px rgba(0, 98, 255, 0.28)',
-              border: '1px solid rgba(255, 255, 255, 0.15)'
+          {/* Right Column: Clean Interactive-Style Breakdown Card (No Fake Device Bezels) */}
+          <div className="reveal-right" style={{ width: '100%', maxWidth: '470px', margin: '0 auto' }}>
+            <div style={{
+              background: 'rgba(15, 23, 42, 0.78)',
+              backdropFilter: 'blur(20px)',
+              borderRadius: '22px',
+              padding: '24px',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(0, 98, 255, 0.2)',
+              textAlign: 'left'
             }}>
-              <div style={{
-                borderRadius: '12px 12px 4px 4px',
-                background: '#FFFFFF',
-                overflow: 'hidden',
-                border: '1px solid #334155'
-              }}>
-                <div style={{ display: 'flex', minHeight: '240px' }}>
-                  {/* Mini Sidebar */}
-                  <div className="laptop-sidebar" style={{
-                    width: '108px',
-                    background: '#040B22',
-                    padding: '14px 10px',
-                    flexDirection: 'column',
-                    gap: '12px',
-                    borderRight: '1px solid rgba(255, 255, 255, 0.08)'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-                      <img src="/sovra-logo.png" alt="Sovra" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
-                      <span style={{ color: '#fff', fontSize: '12px', fontWeight: '800' }}>Sovra</span>
-                    </div>
-
-                    <div style={{ background: '#0062FF', borderRadius: '6px', padding: '6px 8px', color: '#fff', fontSize: '10px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span>▦</span> Dashboard
-                    </div>
-                    <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '10px', fontWeight: '600', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span>⇄</span> Transactions
-                    </div>
-                    <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '10px', fontWeight: '600', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span>⚑</span> Savings
-                    </div>
-                    <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '10px', fontWeight: '600', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span>⚙</span> Settings
-                    </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    How Sovra Reads Your Balance
                   </div>
-
-                  {/* Screen Body */}
-                  <div style={{ flex: 1, background: '#F8FAFC', padding: '14px 16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span className="sovra-pulse-dot" title="Live Sync Active" />
-                        <div style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A' }}>Good morning, Anna 👋</div>
-                      </div>
-                      <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#0062FF', color: '#fff', fontSize: '10px', fontWeight: '700', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        UA
-                      </div>
-                    </div>
-
-                    <div style={{
-                      background: 'linear-gradient(135deg, #040B22 0%, #0A1B44 100%)',
-                      borderRadius: '12px',
-                      padding: '14px',
-                      color: '#fff',
-                      marginBottom: '12px',
-                      boxShadow: '0 6px 18px rgba(4, 11, 34, 0.25)'
-                    }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontWeight: '600' }}>Total Balance</span>
-                        <span style={{ fontSize: '10px', color: '#38BDF8', fontWeight: '700' }}>↑ 12%</span>
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: '900', letterSpacing: '-0.02em', marginBottom: '8px' }}>
-                        ₦520,000.00
-                      </div>
-                      <svg width="100%" height="24" viewBox="0 0 200 30" fill="none">
-                        <path d="M0 25 C40 10 70 28 110 12 C140 2 170 18 200 8" stroke="#0062FF" strokeWidth="2.5" strokeLinecap="round" />
-                      </svg>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                      <div style={{ background: '#FFFFFF', borderRadius: '8px', height: '28px', border: '1px solid #E2E8F0' }} />
-                      <div style={{ background: '#FFFFFF', borderRadius: '8px', height: '28px', border: '1px solid #E2E8F0' }} />
-                    </div>
+                  <div style={{ fontSize: '24px', fontWeight: '900', color: '#FFFFFF', marginTop: '4px' }}>
+                    ₦450,000.00
                   </div>
+                </div>
+                <span style={{
+                  background: 'rgba(16, 185, 129, 0.16)',
+                  color: '#34D399',
+                  border: '1px solid rgba(52, 211, 153, 0.3)',
+                  fontSize: '11px',
+                  fontWeight: '700',
+                  padding: '5px 10px',
+                  borderRadius: '9999px'
+                }}>
+                  Protected
+                </span>
+              </div>
+
+              {/* Shield Rows */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '18px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '10px 12px',
+                  borderRadius: '12px',
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)'
+                }}>
+                  <span style={{ fontSize: '13px', color: '#CBD5E1', fontWeight: '600' }}>Committed Bills (Rent & Power)</span>
+                  <span style={{ fontSize: '13px', color: '#F87171', fontWeight: '800' }}>-₦180,000</span>
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '10px 12px',
+                  borderRadius: '12px',
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)'
+                }}>
+                  <span style={{ fontSize: '13px', color: '#CBD5E1', fontWeight: '600' }}>Locked Savings Goals</span>
+                  <span style={{ fontSize: '13px', color: '#60A5FA', fontWeight: '800' }}>-₦90,000</span>
                 </div>
               </div>
 
+              {/* Safe-to-Spend Result */}
               <div style={{
-                height: '14px',
-                background: 'linear-gradient(180deg, #334155 0%, #1E293B 100%)',
-                borderRadius: '0 0 16px 16px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.1)'
-              }} />
+                background: 'linear-gradient(135deg, #0062FF 0%, #0284C7 100%)',
+                borderRadius: '14px',
+                padding: '16px',
+                color: '#FFFFFF',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px'
+              }}>
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: '700', color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    True Safe-to-Spend
+                  </div>
+                  <div style={{ fontSize: '22px', fontWeight: '900', marginTop: '2px' }}>
+                    ₦180,000
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.85)', fontWeight: '600' }}>Daily Pace (18 days)</div>
+                  <div style={{ fontSize: '16px', fontWeight: '900', color: '#FFFFFF', marginTop: '2px' }}>₦10,000 / day</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Curved Wave Divider */}
+        {/* Bottom Wave Divider */}
         <div style={{
           position: 'absolute',
           bottom: 0,
@@ -435,17 +471,20 @@ export default function AboutPage({
       </section>
 
       {/* =========================================================================
-          3. WHO WE ARE SECTION (Text Left + Editorial Photo Right)
+          3. WHO WE ARE + INTERACTIVE DAILY PACING SANDBOX
       ========================================================================= */}
       <section className="about-who-section" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="about-who-grid">
           <div className="reveal-left">
             <div style={accentBarStyle} />
-            <h2 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: '900', color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '14px' }}>
-              Who we are
+            <h2 style={{ fontSize: 'clamp(28px, 4vw, 38px)', fontWeight: '900', color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '14px' }}>
+              See how your daily pace works before you sign up.
             </h2>
-            <p style={{ fontSize: '15px', color: '#475569', lineHeight: '1.7', marginBottom: '26px', maxWidth: '470px' }}>
-              Sovra is a modern financial companion, designed for individuals who want to take control of their money. With Sovra, you can track spending, save consistently and plan ahead - all in one place.
+            <p style={{ fontSize: '15px', color: '#475569', lineHeight: '1.7', marginBottom: '16px', maxWidth: '480px' }}>
+              Instead of waiting until the end of the month to find out you overspent, Sovra recalculates what is safe to spend every day based on your real obligations.
+            </p>
+            <p style={{ fontSize: '14px', color: '#64748B', lineHeight: '1.65', marginBottom: '26px', maxWidth: '480px' }}>
+              Adjust the numbers on the right to test how locking bills and savings protects you from running short.
             </p>
             <button
               className="sovra-btn-primary"
@@ -465,36 +504,162 @@ export default function AboutPage({
                 gap: '8px'
               }}
             >
-              Get Started Free <span>→</span>
+              Start Tracking Free <span>→</span>
             </button>
           </div>
 
+          {/* Interactive Live Calculator Widget */}
           <div className="reveal-right" style={{ width: '100%' }}>
             <div style={{
+              background: '#F8FAFC',
               borderRadius: '22px',
-              overflow: 'hidden',
-              boxShadow: '0 20px 45px rgba(15, 23, 42, 0.12)',
+              padding: '24px',
               border: '1px solid #E2E8F0',
-              background: '#F1F5F9'
+              boxShadow: '0 18px 40px rgba(15, 23, 42, 0.06)'
             }}>
-              <img
-                src="/about-lifestyle.jpg"
-                alt="Young woman smiling while managing her finances on Sovra"
-                style={{
-                  width: '100%',
-                  aspectRatio: '16 / 10',
-                  objectFit: 'cover',
-                  objectPosition: 'center top',
-                  display: 'block'
-                }}
-              />
+              {/* Preset Switcher */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
+                {Object.entries(PRESETS).map(([key, item]) => {
+                  const active = activePreset === key
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => applyPreset(key)}
+                      style={{
+                        padding: '7px 14px',
+                        borderRadius: '9999px',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        border: active ? '1px solid #0062FF' : '1px solid #CBD5E1',
+                        background: active ? '#0062FF' : '#FFFFFF',
+                        color: active ? '#FFFFFF' : '#334155',
+                        transition: 'all 0.2s ease'
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Sliders */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
+                <div>
+                  <div style={sliderLabelRow}>
+                    <span>Current Balance</span>
+                    <strong>{formatNaira(simBalance)}</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min={20000}
+                    max={1500000}
+                    step={10000}
+                    value={simBalance}
+                    onChange={(e) => { setActivePreset('custom'); setSimBalance(Number(e.target.value)) }}
+                    style={rangeInputStyle}
+                  />
+                </div>
+
+                <div>
+                  <div style={sliderLabelRow}>
+                    <span>Upcoming Bills & Rent</span>
+                    <strong>{formatNaira(simBills)}</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={800000}
+                    step={5000}
+                    value={simBills}
+                    onChange={(e) => { setActivePreset('custom'); setSimBills(Number(e.target.value)) }}
+                    style={rangeInputStyle}
+                  />
+                </div>
+
+                <div>
+                  <div style={sliderLabelRow}>
+                    <span>Savings Target</span>
+                    <strong>{formatNaira(simSavings)}</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={500000}
+                    step={5000}
+                    value={simSavings}
+                    onChange={(e) => { setActivePreset('custom'); setSimSavings(Number(e.target.value)) }}
+                    style={rangeInputStyle}
+                  />
+                </div>
+
+                <div>
+                  <div style={sliderLabelRow}>
+                    <span>Days Until Next Income</span>
+                    <strong>{simDays} days</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={31}
+                    step={1}
+                    value={simDays}
+                    onChange={(e) => { setActivePreset('custom'); setSimDays(Number(e.target.value)) }}
+                    style={rangeInputStyle}
+                  />
+                </div>
+              </div>
+
+              {/* Result Box */}
+              <div style={{
+                background: hasShortfall ? '#7F1D1D' : '#040B22',
+                borderRadius: '16px',
+                padding: '18px',
+                color: '#FFFFFF',
+                transition: 'background 0.25s ease'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)', fontWeight: '700', textTransform: 'uppercase' }}>
+                      {hasShortfall ? 'Shortfall Detected' : 'Safe-to-Spend'}
+                    </div>
+                    <div style={{ fontSize: '22px', fontWeight: '900', color: hasShortfall ? '#FCA5A5' : '#FFFFFF' }}>
+                      {hasShortfall ? `-${formatNaira(safeToSpend)}` : formatNaira(safeToSpend)}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)', fontWeight: '700', textTransform: 'uppercase' }}>
+                      Your Daily Pace
+                    </div>
+                    <div style={{ fontSize: '20px', fontWeight: '900', color: hasShortfall ? '#FCA5A5' : '#38BDF8' }}>
+                      {formatNaira(dailyPace)} / day
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bar */}
+                <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.14)', borderRadius: '9999px', overflow: 'hidden', marginBottom: '10px' }}>
+                  <div style={{
+                    width: `${shieldedRatio}%`,
+                    height: '100%',
+                    background: hasShortfall ? '#EF4444' : '#0062FF',
+                    transition: 'width 0.2s ease'
+                  }} />
+                </div>
+
+                <div style={{ fontSize: '12px', color: hasShortfall ? '#FECACA' : '#CBD5E1', lineHeight: '1.5' }}>
+                  {hasShortfall
+                    ? `Warning: Your bills and savings exceed your balance by ${formatNaira(safeToSpend)}. Adjust commitments or hold non-essential spending.`
+                    : `Stay under ${formatNaira(dailyPace)} per day for the next ${simDays} days and your bills stay 100% protected.`}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          4. OUR PURPOSE & VISION BANNER (Soft Ice Blue Card)
+          4. OUR PURPOSE & VISION BANNER
       ========================================================================= */}
       <section className="about-purpose-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="about-purpose-banner" style={{
@@ -506,7 +671,7 @@ export default function AboutPage({
               Our Purpose & Vision
             </h2>
             <p style={{ fontSize: '14px', color: '#334155', lineHeight: '1.6' }}>
-              We exist to help people manage their money easily and build a more secure financial future.
+              We exist to replace financial guesswork with real-time daily pacing so anyone can manage money without mid-month stress.
             </p>
           </div>
 
@@ -514,14 +679,89 @@ export default function AboutPage({
 
           <div>
             <p style={{ fontSize: '15px', color: '#1E293B', lineHeight: '1.65', fontWeight: '500' }}>
-              Our vision is a world where everyone can achieve their financial goals with confidence.
+              Knowing whether you can afford a purchase today should take one second, not a spreadsheet or anxiety.
             </p>
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          5. WHY CHOOSE SOVRA SECTION (Title Left + 3 Compact Feature Cards Right)
+          5. TRADITIONAL BANKING VS THE SOVRA WAY (Clean Comparison)
+      ========================================================================= */}
+      <section className="about-reallife-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', maxWidth: '620px', margin: '0 auto 36px' }}>
+          <div style={{ ...accentBarStyle, margin: '0 auto 12px' }} />
+          <h2 style={{ fontSize: 'clamp(26px, 4vw, 36px)', fontWeight: '900', color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '10px' }}>
+            Built for real-life cash flow.
+          </h2>
+          <p style={{ fontSize: '15px', color: '#64748B', lineHeight: '1.6' }}>
+            Standard trackers look backward after your money is gone. Sovra looks forward to keep your commitments intact.
+          </p>
+        </div>
+
+        <div className="about-compare-grid">
+          {/* Traditional Apps */}
+          <div style={{
+            background: '#F8FAFC',
+            borderRadius: '20px',
+            padding: '28px',
+            border: '1px solid #E2E8F0'
+          }}>
+            <div style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+              Traditional Finance Apps
+            </div>
+            <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', marginBottom: '18px' }}>
+              Guesswork after you spend
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {[
+                'Displays only one gross account balance',
+                'Mixes rent and bill money with spending cash',
+                'Only tells you at month-end that you overspent',
+                'Rigid budgets that break the moment life changes'
+              ].map((item) => (
+                <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '14px', color: '#475569' }}>
+                  <span style={{ color: '#94A3B8', fontWeight: '800' }}>✕</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Sovra Way */}
+          <div style={{
+            background: 'linear-gradient(135deg, #040B22 0%, #0A1B44 100%)',
+            borderRadius: '20px',
+            padding: '28px',
+            color: '#FFFFFF',
+            boxShadow: '0 20px 45px rgba(4, 11, 34, 0.25)',
+            border: '1px solid rgba(56, 189, 248, 0.25)'
+          }}>
+            <div style={{ fontSize: '12px', fontWeight: '800', color: '#38BDF8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+              The Sovra Approach
+            </div>
+            <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#FFFFFF', marginBottom: '18px' }}>
+              Clarity before you spend
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {[
+                'Separates committed bills and goals automatically',
+                'Calculates your live Safe-to-Spend daily limit',
+                'Alerts you immediately if an expense risks a shortfall',
+                'Rebalances tomorrow automatically if you spend less or more today'
+              ].map((item) => (
+                <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '14px', color: '#E2E8F0' }}>
+                  <span style={{ color: '#38BDF8', fontWeight: '900' }}>✓</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          6. WHY CHOOSE SOVRA (3 Principles)
       ========================================================================= */}
       <section className="about-why-choose-section reveal" style={{ maxWidth: '1240px', margin: '0 auto' }}>
         <div className="about-why-choose-grid">
@@ -531,174 +771,46 @@ export default function AboutPage({
               Why Choose Sovra?
             </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.6' }}>
-              Simple. Reliable. Built for you.
+              Simple. Honest. Built for everyday control.
             </p>
           </div>
 
           <div className="about-why-cards-grid">
-            {/* Easy to Use */}
             <div className="sovra-interactive-card" style={compactFeatureCardStyle}>
               <div style={compactIconBoxStyle}>
                 <svg width="20" height="20" fill="#0062FF" viewBox="0 0 24 24">
                   <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
                 </svg>
               </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '6px' }}>Easy to Use</h3>
+              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '6px' }}>Fast Daily Logging</h3>
               <p style={{ fontSize: '13px', color: '#64748B', lineHeight: '1.5' }}>
-                Manage your money with a clean and simple dashboard.
+                Record an expense in seconds and see your updated pace right away.
               </p>
             </div>
 
-            {/* Plan Ahead */}
             <div className="sovra-interactive-card" style={compactFeatureCardStyle}>
               <div style={compactIconBoxStyle}>
                 <svg width="20" height="20" fill="none" stroke="#0062FF" strokeWidth="2.2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '6px' }}>Plan Ahead</h3>
+              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '6px' }}>Adaptive Pacing</h3>
               <p style={{ fontSize: '13px', color: '#64748B', lineHeight: '1.5' }}>
-                Set goals and save for what matters.
+                Works whether your income arrives weekly, monthly, or freelance.
               </p>
             </div>
 
-            {/* Full Control */}
             <div className="sovra-interactive-card" style={compactFeatureCardStyle}>
               <div style={compactIconBoxStyle}>
                 <svg width="20" height="20" fill="none" stroke="#0062FF" strokeWidth="2.4" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M18 20V10M12 20V4M6 20v-6" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '6px' }}>Full Control</h3>
+              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '6px' }}>Private & Secure</h3>
               <p style={{ fontSize: '13px', color: '#64748B', lineHeight: '1.5' }}>
-                Know where your money goes.
+                256-bit encryption keeps your numbers private and strictly yours.
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          6. BUILT FOR REAL LIFE SECTION (Phone Mockup Left + Copy Right)
-      ========================================================================= */}
-      <section className="about-reallife-section" style={{ maxWidth: '1240px', margin: '0 auto' }}>
-        <div className="about-reallife-grid">
-          {/* Left Phone Mockup with Royal Cobalt Aura Circle */}
-          <div className="reveal-left" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative', padding: '16px 0' }}>
-            <div style={{
-              position: 'absolute',
-              width: '280px',
-              height: '280px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle at 35% 35%, #60A5FA 0%, #2563EB 58%, rgba(37, 99, 235, 0.1) 100%)',
-              opacity: 0.85,
-              filter: 'blur(2px)',
-              zIndex: 0
-            }} />
-
-            <div className="sovra-float-phone" style={{
-              position: 'relative',
-              zIndex: 1,
-              width: '245px',
-              maxWidth: '100%',
-              borderRadius: '32px',
-              padding: '9px',
-              background: '#0F172A',
-              border: '2px solid rgba(148, 163, 184, 0.35)',
-              boxShadow: '0 24px 50px rgba(4, 11, 34, 0.32)'
-            }}>
-              <div style={{
-                borderRadius: '24px',
-                background: '#FFFFFF',
-                padding: '14px 12px',
-                color: '#0F172A'
-              }}>
-                {/* Phone Status Bar */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', padding: '0 4px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <img src="/sovra-logo.png" alt="Sovra" style={{ width: '15px', height: '15px', objectFit: 'contain' }} />
-                    <span style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A' }}>Sovra</span>
-                  </div>
-                  <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: '#0062FF', color: '#fff', fontSize: '9px', fontWeight: '700', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    UA
-                  </div>
-                </div>
-
-                {/* Balance Card */}
-                <div style={{
-                  background: 'linear-gradient(135deg, #040B22 0%, #0A1B44 100%)',
-                  borderRadius: '14px',
-                  padding: '12px',
-                  color: '#fff',
-                  marginBottom: '12px'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '9px', color: '#94A3B8', fontWeight: '600' }}>Total Balance</span>
-                    <span style={{ fontSize: '9px', color: '#38BDF8', fontWeight: '700' }}>↑ 12%</span>
-                  </div>
-                  <div style={{ fontSize: '17px', fontWeight: '900', marginBottom: '6px' }}>₦520,000.00</div>
-                  <svg width="100%" height="20" viewBox="0 0 180 24" fill="none">
-                    <path d="M0 20 C35 8 65 22 105 10 C135 2 155 15 180 6" stroke="#38BDF8" strokeWidth="2.2" strokeLinecap="round" />
-                  </svg>
-                </div>
-
-                {/* Activity */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#0F172A' }}>Recent Activity</span>
-                  <span style={{ fontSize: '9px', fontWeight: '700', color: '#0062FF' }}>See all →</span>
-                </div>
-
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '8px 10px',
-                  borderRadius: '10px',
-                  background: '#F8FAFC',
-                  border: '1px solid #E2E8F0'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                    <div style={{ width: '18px', height: '18px', borderRadius: '5px', background: '#EF4444', color: '#fff', fontSize: '9px', fontWeight: '900', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>N</div>
-                    <div>
-                      <div style={{ fontSize: '10px', fontWeight: '700', color: '#0F172A' }}>Netflix</div>
-                      <div style={{ fontSize: '8px', color: '#64748B' }}>Today, 8:24 AM</div>
-                    </div>
-                  </div>
-                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#0F172A' }}>-₦15.99</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Copy */}
-          <div className="about-reallife-text reveal-right">
-            <div style={accentBarStyle} />
-            <h2 style={{ fontSize: 'clamp(28px, 4vw, 38px)', fontWeight: '900', color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '12px' }}>
-              Built for Real Life
-            </h2>
-            <p style={{ fontSize: '15px', color: '#475569', lineHeight: '1.7', marginBottom: '26px', maxWidth: '430px' }}>
-              From daily spending to long-term goals, Sovra gives you the tools to stay in control, without the stress.
-            </p>
-            <button
-              className="sovra-btn-primary"
-              onClick={() => handleLandingSection('features')}
-              style={{
-                background: '#0062FF',
-                border: 'none',
-                color: '#FFFFFF',
-                borderRadius: '9999px',
-                padding: '13px 28px',
-                fontSize: '14px',
-                fontWeight: '700',
-                cursor: 'pointer',
-                boxShadow: '0 6px 20px rgba(0, 98, 255, 0.35)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              Explore Features <span>→</span>
-            </button>
           </div>
         </div>
       </section>
@@ -714,10 +826,10 @@ export default function AboutPage({
         }}>
           <div>
             <h3 style={{ fontSize: 'clamp(20px, 3vw, 28px)', fontWeight: '900', color: '#FFFFFF', marginBottom: '6px' }}>
-              Ready to take control of your money?
+              Ready to take control of your daily spending?
             </h3>
             <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.72)' }}>
-              Join Sovra today and start your journey towards a better financial future.
+              Create your free Sovra account and see your true Safe-to-Spend in under a minute.
             </p>
           </div>
 
@@ -855,4 +967,19 @@ const compactIconBoxStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   marginBottom: '12px'
+}
+
+const sliderLabelRow = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  fontSize: '13px',
+  color: '#334155',
+  marginBottom: '6px'
+}
+
+const rangeInputStyle = {
+  width: '100%',
+  accentColor: '#0062FF',
+  cursor: 'pointer'
 }
