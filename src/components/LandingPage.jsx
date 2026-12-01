@@ -210,7 +210,7 @@ export default function LandingPage({
             <button onClick={scrollToTop} style={mobileNavLinkStyle}>Home</button>
             <button onClick={() => scrollToSection('features')} style={mobileNavLinkStyle}>Features</button>
             <button onClick={() => scrollToSection('how-it-works')} style={mobileNavLinkStyle}>How It Works</button>
-            <button onClick={onOpenAbout ? onOpenAbout : () => scrollToSection('why-sovra')} style={mobileNavLinkStyle}>About</button>
+            <button onClick={() => { setMobileMenuOpen(false); onOpenAbout ? onOpenAbout() : scrollToSection('why-sovra') }} style={mobileNavLinkStyle}>About</button>
             <button onClick={() => scrollToSection('faq')} style={mobileNavLinkStyle}>FAQ</button>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
               {isAuthenticated ? (

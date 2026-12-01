@@ -22,6 +22,7 @@ import BudgetsScreen from './components/BudgetsScreen'
 import GoalsScreen from './components/GoalsScreen'
 import HealthScoreScreen from './components/HealthScoreScreen'
 import LandingPage from './components/LandingPage'
+import AboutPage from './components/AboutPage'
 import { api, getToken } from './services/api'
 import { USER, TRANSACTIONS, formatTransactionDate } from './data/fintechData'
 
@@ -856,6 +857,7 @@ export default function App() {
   const [currentView, setCurrentView] = useState(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase()
+      if (path.includes('about')) return 'about'
       if (path.includes('signup') || path.includes('signin') || path.includes('auth')) return 'auth'
       if (path.includes('app') || path.includes('dashboard')) return 'app'
     }
@@ -1281,6 +1283,46 @@ export default function App() {
     } catch (e) {}
   }
 
+  function navigateToLanding(sectionId = null) {
+    setCurrentView('landing')
+    if (sectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(sectionId)
+        if (el) el.scrollIntoView({ behavior: 'smooth' })
+      }, 80)
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  if (currentView === 'about') {
+    return (
+      <AboutPage
+        isAuthenticated={isAuthenticated}
+        user={user}
+        onNavigateLanding={navigateToLanding}
+        onGoToDashboard={() => setCurrentView('app')}
+        onGetStarted={() => {
+          if (isAuthenticated) {
+            setCurrentView('app')
+          } else {
+            setAuthInitialMode('register')
+            setCurrentView('auth')
+          }
+        }}
+        onSignIn={() => {
+          if (isAuthenticated) {
+            setCurrentView('app')
+          } else {
+            setAuthInitialMode('login')
+            setCurrentView('auth')
+          }
+        }}
+        onOpenContact={() => navigateToLanding('faq')}
+      />
+    )
+  }
+
   if (currentView === 'landing') {
     return (
       <LandingPage
@@ -1307,10 +1349,7 @@ export default function App() {
           const el = document.getElementById('features')
           if (el) el.scrollIntoView({ behavior: 'smooth' })
         }}
-        onOpenAbout={() => {
-          const el = document.getElementById('why-sovra')
-          if (el) el.scrollIntoView({ behavior: 'smooth' })
-        }}
+        onOpenAbout={() => setCurrentView('about')}
         onOpenContact={() => {
           const el = document.getElementById('faq')
           if (el) el.scrollIntoView({ behavior: 'smooth' })
